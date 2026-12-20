@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>室内明暗・グレア疑似カラーマップ — Room Luminance Map</title>
+  <meta name="description" content="ブラウザ内だけで相対輝度ヒートマップ・断面輝度プロファイル・グレア面積率を可視化する静的Webアプリ">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="diagnostics.css">
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div class="brand">
+        <img src="favicon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div>
+          <h1 class="brand-title" data-i18n="brandTitle">室内明暗・グレア疑似カラーマップ</h1>
+          <p class="brand-sub" data-i18n="brandSub">Room Luminance Map v0.1.0</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Language toggle">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Theme toggle">☀️</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2 data-i18n="overviewTitle">概要・用途</h2>
+        <p data-i18n="overviewDesc">カメラ映像や室内写真から、1画面内の相対輝度ヒートマップ・断面プロファイル・グレア（高輝度）面積率をブラウザ内だけで可視化します。</p>
+        <ul class="feature-list">
+          <li data-i18n="feat1">Inferno / サーモ(Jet) / グレア強調の疑似カラー表示</li>
+          <li data-i18n="feat2">水平・垂直・任意ライン上の輝度断面グラフとヒストグラム</li>
+          <li data-i18n="feat3">完全ローカル処理（映像や画像は外部へ一切送信されません）</li>
+        </ul>
+        <div class="notice warn-notice" data-i18n-html="disclaimerHtml">
+          <strong>注意（相対輝度ツール）：</strong>スマホのカメラは自動露出（AE）が働くため、絶対照度（lx）や絶対輝度（cd/m²）の測定器ではありません。1画面内の明暗バランス・コントラスト比・グレア傾向の参考可視化としてご利用ください。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="consentTitle">利用規約・プライバシー同意</h2>
+        <div class="legal-links">
+          <a href="legal/terms.html" data-i18n="termsLink">利用規約を読む</a>
+          <a href="legal/privacy.html" data-i18n="privacyLink">プライバシーポリシーを読む</a>
+        </div>
+        <label class="consent-row" for="consentCheckbox">
+          <input type="checkbox" id="consentCheckbox">
+          <span data-i18n="consentLabel">利用規約（相対輝度参考ツールの免責）とプライバシーポリシーに同意します</span>
+        </label>
+        <button type="button" id="startDiagBtn" class="btn btn-primary" disabled data-i18n="startCheckBtn">カメラチェック開始</button>
+      </section>
+
+      <section class="card" aria-labelledby="diagHeading">
+        <h2 id="diagHeading" data-i18n="diagTitle">環境・カメラ診断</h2>
+        <ul class="diag-list">
+          <li class="diag-item">
+            <div>
+              <span class="diag-label" data-i18n="stepHttps">HTTPS / セキュアコンテキスト</span>
+              <span class="diag-detail" id="detailHttps">—</span>
+            </div>
+            <span class="badge badge-idle" id="badgeHttps" data-i18n="badgeIdle">未実行</span>
+          </li>
+          <li class="diag-item">
+            <div>
+              <span class="diag-label" data-i18n="stepApi">カメラAPI（getUserMedia）</span>
+              <span class="diag-detail" id="detailApi">—</span>
+            </div>
+            <span class="badge badge-idle" id="badgeApi" data-i18n="badgeIdle">未実行</span>
+          </li>
+          <li class="diag-item">
+            <div>
+              <span class="diag-label" data-i18n="stepCamera">背面カメラ起動・フレーム取得</span>
+              <span class="diag-detail" id="detailCamera">—</span>
+            </div>
+            <span class="badge badge-idle" id="badgeCamera" data-i18n="badgeIdle">未実行</span>
+          </li>
+        </ul>
+
+        <div id="diagStatus" class="status-banner" role="status" aria-live="polite" data-i18n="statusWaiting">
+          利用規約に同意して「カメラチェック開始」を押すか、写真解析モードで開始できます。
+        </div>
+
+        <div class="btn-stack">
+          <a href="app/index.html?mode=camera" id="goLiveBtn" class="btn btn-success hidden" data-i18n="goLiveBtn">計測画面へ進む（カメラモード）</a>
+          <a href="app/index.html?mode=photo" id="goPhotoBtn" class="btn btn-secondary" data-i18n="goPhotoBtn">写真解析モードで進む（PC・画像読込）</a>
+          <a href="app/index.html?mode=demo" id="goDemoBtn" class="btn btn-secondary" data-i18n="goDemoBtn">デモ画像ですぐ試す</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-meta">
+      Room Luminance Map v0.1.0 &middot; MIT License &middot; 100% On-Device
+    </footer>
+  </div>
+
+  <script src="diagnostics.js"></script>
+</body>
+</html>

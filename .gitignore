@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vscode/
+.idea/
+coverage/
+
+# Local planning and specification notes
+02_室内明暗_グレア疑似カラーマップ.md
+作業計画_AI仕様書.md

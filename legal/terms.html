@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利用規約 / Terms of Use — Room Luminance Map</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div class="brand">
+        <a href="../index.html" class="back-link" aria-label="トップへ戻る">← 戻る / Back</a>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="テーマ切替">☀️</button>
+      </div>
+    </header>
+
+    <main class="card legal-content">
+      <h1>利用規約 / Terms of Use</h1>
+      <p class="muted">最終更新日 / Last Updated: 2026-04-01 (v0.1.0)</p>
+
+      <section>
+        <h2>1. 本アプリの目的と位置づけ（重要免責）</h2>
+        <p>
+          「室内明暗・グレア疑似カラーマップ（Room Luminance Map）」（以下「本アプリ」）は、スマートフォンやPCのブラウザ上でカメラ映像または静止画像の<strong>1画面内における相対輝度分布・明暗コントラスト比・高輝度（グレア疑い）領域を可視化する参考ツール</strong>です。
+        </p>
+        <div class="notice warn-notice">
+          <strong>計測上の制約について：</strong>
+          ブラウザ経由のカメラ映像は端末固有の自動露出（AE）・自動ホワイトバランス（AWB）・ガンマ補正・HDR処理の影響を受けます。
+          そのため、本アプリは<strong>絶対照度（lx）や絶対輝度（cd/m²）を測定する法定・校正済み計測器ではありません</strong>。
+          照度基準・採光規定・労働安全衛生法上の公式測定や設計確認には、必ず校正済みの照度計・輝度計をご使用ください。
+        </div>
+      </section>
+
+      <section>
+        <h2>2. 免責事項</h2>
+        <ul>
+          <li>本アプリの利用または解析結果の解釈によって生じた直接的・間接的な損害（設計判断、施工、機器選定、撮影時の端末落下等を含む）について、作者および関係者は一切の責任を負いません。</li>
+          <li>太陽や高出力レーザー等の強烈な光源にカメラを直接向けると、端末の撮像素子（イメージセンサー）を損傷する恐れがあります。安全に配慮してご利用ください。</li>
+          <li>本アプリは現状有姿（AS IS）で提供され、特定目的への適合性や継続的な動作を保証するものではありません。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. ライセンス</h2>
+        <p>
+          本アプリのソースコードは MIT License のもとで公開されています。サードパーティライブラリ（Chart.js, JSZip）のライセンスはリポジトリ内の <code>THIRD-PARTY-NOTICES</code> をご参照ください。
+        </p>
+      </section>
+
+      <hr class="divider">
+
+      <section lang="en">
+        <h2>English Summary (Terms of Use)</h2>
+        <p>
+          <strong>Room Luminance Map</strong> is a browser-based reference utility for visualizing relative luminance distribution, contrast ratios (P95/P05), and potential glare regions within a single camera frame or still photo.
+        </p>
+        <p>
+          Because mobile and desktop web cameras apply automatic exposure (AE), auto white balance (AWB), and tone mapping, this application <strong>does not measure absolute illuminance (lux) or absolute luminance (cd/m²)</strong>. Do not use it as a substitute for calibrated photometric instruments in regulatory, safety, or official design compliance work.
+        </p>
+        <p>
+          This software is provided "AS IS" under the MIT License without warranty of any kind. Never point a camera directly at the sun or intense laser sources.
+        </p>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('lumimap_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      var btn = document.getElementById('themeToggle');
+      function updateIcon() {
+        var t = document.documentElement.getAttribute('data-theme');
+        btn.textContent = t === 'light' ? '🌙' : '☀️';
+      }
+      updateIcon();
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('lumimap_theme', next);
+        updateIcon();
+      });
+    })();
+  </script>
+</body>
+</html>

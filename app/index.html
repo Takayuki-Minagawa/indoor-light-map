@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>室内明暗・グレア疑似カラーマップ — Room Luminance Map</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="appShell" class="app-container">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../index.html" class="home-link" aria-label="トップ・診断画面へ戻る">←</a>
+        <h1 class="app-title" data-i18n="appTitle">室内明暗・グレアマップ</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Language toggle">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Theme toggle">☀️</button>
+        <button type="button" id="helpOpenBtn" class="icon-btn" aria-label="ヘルプ / マニュアル">?</button>
+      </div>
+    </header>
+
+    <div class="status-bar" role="status" aria-live="polite">
+      <div class="status-left">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText" class="status-text" data-i18n="statusIdle">待機中</span>
+      </div>
+      <div class="status-pills">
+        <span id="resPill" class="pill">—</span>
+        <span id="wakeLockPill" class="pill">WL</span>
+      </div>
+    </div>
+
+    <main>
+      <!-- Viewport & Primary Controls -->
+      <section class="card" aria-label="ヒートマッププレビュー">
+        <div class="viewport-wrap">
+          <video id="cameraVideo" class="hidden" playsinline muted></video>
+          <canvas id="heatmapCanvas" width="320" height="240"></canvas>
+          <div id="viewportEmpty" class="viewport-empty">
+            <span data-i18n="viewportPrompt">カメラを開始するか、写真・デモ画像を読み込んでください</span>
+            <button type="button" id="emptyDemoBtn" class="btn btn-primary btn-sm" data-i18n="btnDemo">デモ画像で試す</button>
+          </div>
+          <div id="viewportHint" class="viewport-hint" data-i18n="dragHint">画面ドラッグで断面移動</div>
+        </div>
+
+        <div class="colorbar-wrap">
+          <div id="colorbarStrip" class="colorbar-strip"></div>
+          <div class="colorbar-labels">
+            <span data-i18n="legendDark">0% (暗)</span>
+            <span>50%</span>
+            <span data-i18n="legendBright">100% (相対高輝度)</span>
+          </div>
+        </div>
+
+        <div class="btn-grid">
+          <button type="button" id="cameraToggleBtn" class="btn btn-primary" data-i18n="btnStartCamera">カメラ開始</button>
+          <button type="button" id="holdBtn" class="btn" disabled data-i18n="btnHold">HOLD（静止）</button>
+        </div>
+
+        <div class="btn-grid-3">
+          <button type="button" id="photoLoadBtn" class="btn btn-sm" data-i18n="btnLoadPhoto">写真読込</button>
+          <button type="button" id="demoBtn" class="btn btn-sm" data-i18n="btnDemoShort">デモ画像</button>
+          <button type="button" id="pinCompareBtn" class="btn btn-sm" disabled data-i18n="btnPinBefore">比較ピン留め</button>
+        </div>
+        <input type="file" id="photoFileInput" accept="image/*" class="hidden" aria-label="写真ファイルを選択">
+      </section>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="相対輝度KPI">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiMean">平均相対輝度</div>
+          <div id="kpiMeanVal" class="kpi-value">—</div>
+          <div id="kpiMedianSub" class="kpi-sub">P50: —</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiContrast">明暗比 (P95 / P05)</div>
+          <div id="kpiContrastVal" class="kpi-value">—</div>
+          <div id="kpiRangeSub" class="kpi-sub">P05–P95: —</div>
+        </div>
+        <div id="kpiGlareCard" class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiGlare">グレア面積率</div>
+          <div id="kpiGlareVal" class="kpi-value">—</div>
+          <div id="kpiGlareSub" class="kpi-sub">≧ 90%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiDark">暗部面積率</div>
+          <div id="kpiDarkVal" class="kpi-value">—</div>
+          <div class="kpi-sub">&lt; 10%</div>
+        </div>
+      </section>
+
+      <!-- Before / After Comparison Banner -->
+      <section id="compareBanner" class="compare-banner hidden" aria-label="Before/After比較">
+        <div class="compare-header">
+          <span data-i18n="compareTitle">Before / After 差分（現在 − 基準）</span>
+          <button type="button" id="clearCompareBtn" class="icon-btn" style="padding:2px 7px;min-height:24px;" data-i18n="btnClear">解除</button>
+        </div>
+        <div class="compare-deltas">
+          <span id="deltaMean">ΔMean: —</span>
+          <span id="deltaContrast">ΔRatio: —</span>
+          <span id="deltaGlare">ΔGlare: —</span>
+        </div>
+      </section>
+
+      <!-- Analysis Controls -->
+      <section class="card" aria-label="解析設定">
+        <h2 class="card-title" data-i18n="controlsTitle">カラーマップ・断面設定</h2>
+
+        <div class="segmented" role="group" aria-label="カラーパレット">
+          <button type="button" class="seg-btn active" data-palette="inferno" data-i18n="palInferno">Inferno</button>
+          <button type="button" class="seg-btn" data-palette="jet" data-i18n="palJet">サーモ (Jet)</button>
+          <button type="button" class="seg-btn" data-palette="glare" data-i18n="palGlare">グレア強調</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="断面ライン種別">
+          <button type="button" class="seg-btn active" data-linemode="horizontal" data-i18n="lineH">水平断面</button>
+          <button type="button" class="seg-btn" data-linemode="vertical" data-i18n="lineV">垂直断面</button>
+          <button type="button" class="seg-btn" data-linemode="custom" data-i18n="lineCustom">任意ライン</button>
+        </div>
+
+        <div class="control-row" id="linePosRow">
+          <div class="control-header">
+            <label for="linePosSlider" data-i18n="lblLinePos">断面位置</label>
+            <span id="linePosVal" class="control-val">50%</span>
+          </div>
+          <input type="range" id="linePosSlider" min="0" max="100" value="50" step="1">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <label for="glareSlider" data-i18n="lblGlareThreshold">グレア閾値</label>
+            <span id="glareSliderVal" class="control-val">90%</span>
+          </div>
+          <input type="range" id="glareSlider" min="50" max="99" value="90" step="1">
+        </div>
+
+        <div class="control-row">
+          <div class="control-header">
+            <label for="blendSlider" data-i18n="lblBlend">ヒートマップ合成率</label>
+            <span id="blendSliderVal" class="control-val">80%</span>
+          </div>
+          <input type="range" id="blendSlider" min="0" max="100" value="80" step="5">
+        </div>
+
+        <div class="toggle-grid">
+          <label class="toggle-item" for="linearToggle">
+            <input type="checkbox" id="linearToggle">
+            <span data-i18n="lblLinearGamma">線形相対輝度 (sRGB逆補正)</span>
+          </label>
+          <label class="toggle-item" for="hatchToggle">
+            <input type="checkbox" id="hatchToggle" checked>
+            <span data-i18n="lblHatch">グレア斜線表示（色覚配慮）</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Charts Card -->
+      <section class="card" aria-label="グラフ解析">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tabProfile" class="tab-btn active" role="tab" aria-selected="true" data-i18n="tabProfile">断面輝度プロファイル</button>
+          <button type="button" id="tabHistogram" class="tab-btn" role="tab" aria-selected="false" data-i18n="tabHistogram">輝度ヒストグラム</button>
+        </div>
+        <div class="chart-box" id="profileChartWrap">
+          <canvas id="profileChart"></canvas>
+        </div>
+        <div class="chart-box hidden" id="histogramChartWrap">
+          <canvas id="histogramChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Export / Import Card -->
+      <section class="card" aria-label="エクスポートと読込">
+        <h2 class="card-title" data-i18n="exportTitle">保存・エクスポート・JSON読込</h2>
+        <input type="text" id="memoInput" class="memo-input" maxlength="80" placeholder="メモ（例：南窓ブラインド開・デスク面）" data-i18n-placeholder="memoPlaceholder">
+        <div class="btn-grid">
+          <button type="button" id="exportPngBtn" class="btn btn-sm" disabled data-i18n="btnExportPng">PNG画像保存</button>
+          <button type="button" id="exportCsvBtn" class="btn btn-sm" disabled data-i18n="btnExportCsv">断面CSV保存</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-sm" disabled data-i18n="btnExportJson">JSON保存</button>
+          <button type="button" id="exportZipBtn" class="btn btn-sm btn-success" disabled data-i18n="btnExportZip">ZIP一括保存</button>
+        </div>
+        <div class="btn-grid" style="margin-top:7px;">
+          <button type="button" id="shareBtn" class="btn btn-sm" disabled data-i18n="btnShare">共有 (Web Share)</button>
+          <button type="button" id="importJsonBtn" class="btn btn-sm" data-i18n="btnImportJson">JSON読込（閲覧）</button>
+        </div>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" aria-label="JSONファイルを選択">
+      </section>
+
+      <div class="disclaimer-box" data-i18n="disclaimerShort">
+        ※ ブラウザカメラは自動露出（AE）が動作するため、絶対照度（lx）・絶対輝度（cd/m²）ではなく「1画面内の相対的な明暗分布・グレア傾向」を示す参考値です。
+      </div>
+    </main>
+  </div>
+
+  <!-- Bilingual Simple Manual / Help Modal -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" data-i18n="helpTitle">使い方・簡易マニュアル</h2>
+        <button type="button" id="helpCloseBtn" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div id="helpModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Third-party libraries via jsDelivr CDN with verified SRI -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- App modules (zero-build vanilla JS) -->
+  <script src="limits.js"></script>
+  <script src="wake-lock.js"></script>
+  <script src="sensor.js"></script>
+  <script src="analysis.js"></script>
+  <script src="export.js"></script>
+  <script src="import.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

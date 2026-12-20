@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー / Privacy Policy — Room Luminance Map</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div class="brand">
+        <a href="../index.html" class="back-link" aria-label="トップへ戻る">← 戻る / Back</a>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="テーマ切替">☀️</button>
+      </div>
+    </header>
+
+    <main class="card legal-content">
+      <h1>プライバシーポリシー / Privacy Policy</h1>
+      <p class="muted">最終更新日 / Last Updated: 2026-04-01 (v0.1.0)</p>
+
+      <section>
+        <h2>1. カメラ映像・画像データの完全ローカル処理</h2>
+        <p>
+          本アプリは、端末のカメラ映像および読み込んだ写真データを<strong>すべてユーザーのブラウザ内（オンデバイス）でのみ処理</strong>します。
+          映像フレーム・静止画像・解析数値・エクスポートファイルが外部サーバーへ送信・保存されることは一切ありません。
+        </p>
+      </section>
+
+      <section>
+        <h2>2. ブラウザ内ストレージの利用</h2>
+        <p>利便性向上のため、以下の情報をユーザーのブラウザ内ストレージにのみ保存します。</p>
+        <ul>
+          <li><code>localStorage</code>：テーマ設定（ダーク／ライト）、表示言語（日本語／英語）、利用規約への同意状態</li>
+          <li><code>sessionStorage</code>：カメラ診断結果プロファイル（<code>lumimap_profile</code>、タブを閉じると消去）</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. 外部CDNへの通信について</h2>
+        <p>
+          本アプリは静的HTML/JSアプリであり、アクセス解析ツール・広告トラッカー・独自バックエンドAPIは使用していません。
+          ただし、計測画面（<code>app/index.html</code>）ではグラフ描画（Chart.js v4.5.1）およびZIP出力（JSZip v3.10.1）のため、
+          <strong>jsDelivr CDN</strong>（<code>cdn.jsdelivr.net</code>）からサブリソース整合性（SRI）ハッシュ検証付きでスクリプトを読み込みます。
+          CDNへの接続時には通常のHTTPリクエスト情報（IPアドレス、User-Agent等）がCDN事業者に送信されます。
+        </p>
+      </section>
+
+      <section>
+        <h2>4. エクスポートおよび共有機能</h2>
+        <p>
+          PNG / CSV / JSON / ZIPの保存およびWeb Share APIによる共有は、ユーザーの明示的な操作によってのみ実行されます。共有先サービスのプライバシーポリシーに従って管理してください。
+        </p>
+      </section>
+
+      <hr class="divider">
+
+      <section lang="en">
+        <h2>English Summary (Privacy Policy)</h2>
+        <p>
+          <strong>100% On-Device Processing:</strong> All camera frames, uploaded photos, luminance heatmaps, and exported reports are processed locally inside your web browser. No video, photo, or measurement data is ever transmitted to any server.
+        </p>
+        <p>
+          <strong>Local Storage:</strong> Only UI preferences (theme, language, terms acceptance) are stored in <code>localStorage</code>, and temporary camera diagnostic metadata (<code>lumimap_profile</code>) is stored in <code>sessionStorage</code>.
+        </p>
+        <p>
+          <strong>External CDN:</strong> The measurement view loads Chart.js v4.5.1 and JSZip v3.10.1 from jsDelivr CDN with Subresource Integrity (SRI) verification and <code>referrerpolicy="no-referrer"</code>. No analytics or advertising trackers are used.
+        </p>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var saved = localStorage.getItem('lumimap_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      var btn = document.getElementById('themeToggle');
+      function updateIcon() {
+        var t = document.documentElement.getAttribute('data-theme');
+        btn.textContent = t === 'light' ? '🌙' : '☀️';
+      }
+      updateIcon();
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('lumimap_theme', next);
+        updateIcon();
+      });
+    })();
+  </script>
+</body>
+</html>

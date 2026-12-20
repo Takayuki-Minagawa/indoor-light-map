@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-00b4d8.svg)](LICENSE)
 
+**Live Demo (GitHub Pages):** https://takayuki-minagawa.github.io/indoor-light-map/
+
 A zero-build, zero-npm-dependency static Web app that visualizes **relative luminance heatmaps**, **cross-section brightness profiles**, **luminance histograms**, and **glare area ratios** directly in your smartphone or desktop browser.
 
 Built for quick architectural daylighting and lighting checks—evaluating daylight falloff from windows, contrast balance, and potential glare hotspots—with **100% on-device processing** (no video or photos are ever uploaded).
@@ -108,4 +110,3 @@ See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for full license texts.
 ## License
 
 MIT License — see [LICENSE](LICENSE).
-# indoor-light-map
